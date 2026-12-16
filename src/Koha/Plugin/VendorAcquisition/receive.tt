@@ -36,13 +36,13 @@ $stash->set('defined' => sub { return defined $_[0]; });
 [% END %]
 [% BLOCK save_buttons %]
   [% IF order.imported() %]
-<div class="col-xs-12">
+<div class="col-12">
   <div id="save-buttons" class="save-buttons alert alert-warning">
     [% MSG.order_already_processed | html %]
   </div>
 </div>
   [% ELSE %]
-<div class="col-xs-12">
+<div class="col-12">
   <div id="save-buttons" class="save-buttons bg-success">
     <button type="submit" name="save" value="save" class="btn btn-primary  btn-lg" ><span class="fa fa-save"></span> [% MSG.just_save | html %]</button>
     <button type="submit" name="save" value="process" class="btn btn-primary  btn-lg" ><span class="fa fa-arrow-right"></span> [% MSG.save_and_process | html %]</button>
@@ -50,9 +50,10 @@ $stash->set('defined' => sub { return defined $_[0]; });
 </div>
   [% END %]
 [% END %]
-[% INCLUDE 'doc-head-open.inc' %]
 
-<title>Koha: [% MSG.module_name | html %]: [% MSG.receive_order | html %]</title>
+[% SET method = 'tool' %]
+[% SET plugin_title = MSG.module_name %]
+[% WRAPPER 'wrapper-staff-tool-plugin.inc' %]
 <style[% nonce | $raw %]>
 #order_information_table th, #order_information_table td {
    text-align: left;
@@ -140,15 +141,6 @@ form:invalid .validation-error {
    display: block;
 }
 </style>
-[% INCLUDE 'doc-head-close.inc' %]
-<body>
-[% INCLUDE 'header.inc' %]
-[% INCLUDE 'cat-search.inc' %]
-<div id="breadcrumbs"><a href="/cgi-bin/koha/mainpage.pl">[% MSG.home | html %]</a> &rsaquo; <a href="/cgi-bin/koha/plugins/plugins-home.pl">[% MSG.plugins | html %]</a> &rsaquo;  [% MSG.module_name | html %] &rsaquo; [% MSG.receive_order | html %]</div>
-<div class="main container-fluid">
-  <div class="row">
-    <div class="col-sm-10 col-sm-push-2">
-      <main class="page-section">
         <form method="POST" class="needs-validation">
           <input type="hidden" name="class" value="[% CLASS | html %]">
           <input type="hidden" name="method" value="[% METHOD | html %]">
@@ -157,8 +149,8 @@ form:invalid .validation-error {
           <input type="hidden" name="order_json_id" value="[% order_json_id | html %]">
           [% INCLUDE 'csrf-token.inc' %]
           <div class="row">
-            <div class="col-xs-12">
-              <h3>Koha:  [% MSG.module_name | html %]: [% MSG.receive_order | html %]</h3>
+            <div class="col-12">
+              <h1>Koha:  [% MSG.module_name | html %]: [% MSG.receive_order | html %]</h1>
               [% IF can_configure %]
               <div class="bg-info dialog">
                 <a href="[% configure_url %]"><span class="fa fa-cog"></span> [% MSG.configure | html %]</a>
@@ -196,7 +188,7 @@ form:invalid .validation-error {
               </div>
           </div>
           <div class="row">
-            <div class="col-xs-12 col-md-4">
+            <div class="col-12 col-md-4">
               <h4>[% MSG.order_information | html %]</h4>
               <dl id="order_information_table" class="form-group form-input">
                 <dt>[% MSG.customer_number | html %]</dt>
@@ -229,7 +221,7 @@ form:invalid .validation-error {
                 </dd>
               </dl>
             </div>
-            <div class="col-xs-12 col-md-8">
+            <div class="col-12 col-md-8">
               <h4>[% MSG.ordered_items | html %]</h4>
               <ul id="ordered-records-list">
                 [% FOREACH record IN order.records %]
@@ -253,7 +245,7 @@ form:invalid .validation-error {
                   <h5><a href="#record-[% record.element_id %]" role="button" data-toggle="collapse" data-bs-toggle="collapse" aria-expanded="[% IF items_valid %]false[% ELSE %]true[% END %]" aria-controls="record-[% record.element_id %]">[% record.author | html %], [% record.title | html %] <span class="fa fa-angle-down"></span></a></h5>
                   <div id="record-[% record.element_id %]" class="[% IF items_valid %]collapse [% END %]form-group">
                     <div class="row">
-                      <div class="col-xs-6 col-md-6">
+                      <div class="col-6 col-md-6">
                         <dl class="form-input">
                           <dt>[% MSG.record_note | html %]</dt>
                           <dd>[% record.note | html %]</dd>
@@ -266,15 +258,15 @@ form:invalid .validation-error {
                           [% record.record_display %]
                         </div>
                       </div>
-                      <div class="col-xs-6 ordered-items-list">
+                      <div class="col-6 ordered-items-list">
                         [% FOREACH record_item IN record.items %]
                         [% IF loop.index != 0 %]
                         <div class="row">
-                          <div class="col-xs-12"><hr></div>
+                          <div class="col-12"><hr></div>
                         </div>
                         [% END %]
                         <div class="row">
-                          <div class="col-xs-12">
+                          <div class="col-12">
                             <div class="ordered-item">
                               <dl class="form-input">
                                 <dt>
@@ -333,7 +325,7 @@ form:invalid .validation-error {
                       </div>
                       [%# record.duplicates is the list of duplicated records found in the catalogue, while record.duplicate is set if this is a duplicate of another record within this acquisition order. %]
                       [% IF !(record.duplicates.size() == 0 || record.duplicate) %]
-                      <div class="col-xs-12 col-md-6 col-lg-4">
+                      <div class="col-12 col-md-6 col-lg-4">
                         <h5>[% MSG.records | html %]</h5>
                         [% SET name_ = "duplicate-biblionumber-" _ record.record_id %]
                         [% SET id_ = "dup-none-" _ record.element_id %]
@@ -341,7 +333,7 @@ form:invalid .validation-error {
                         <h6>[% MSG.duplicates | html %]</h6>
                         [% FOREACH duplicate IN record.duplicates %]
                         <div class="row">
-                          <div class="col-xs-12">
+                          <div class="col-12">
                             <hr>
                             [% SET id_ = "dup-" _ duplicate.biblionumber _ "-" _ record.element_id %]
                             <label class="duplicate-biblio" for="[% id_ %]"><input class="duplicate-biblio" id="[% id_ %]" type="radio" value="[% duplicate.biblionumber %]" name="[% name_ %]"[% IF record.merge_biblionumber == duplicate.biblionumber %] checked="checked"[% END %]>&nbsp;<div class="duplicate-biblio-container">[% duplicate.record_display  %]</div></label>
@@ -370,7 +362,7 @@ form:invalid .validation-error {
             </div>
           </div>
           <div class="row validation-error invalid-feedback">
-           <div class="col-xs-12 alert alert-danger" role="alert">
+           <div class="col-12 alert alert-danger" role="alert">
               [% MSG.form_validation_error | html %]
            </div>
           </div>
@@ -378,16 +370,7 @@ form:invalid .validation-error {
             [% PROCESS save_buttons %]
           </div>
         </form>
-      </main>
-    </div>
-    <div class="col-sm-2 col-sm-pull-10">
-      <aside>
-        [% INCLUDE 'acquisitions-menu.inc' %]
-      </aside>
-    </div> <!-- /.col-sm-2.col-sm-pull-10 -->
-  </div>
-</div>
 <script[% nonce | $raw %]>
   [% INCLUDE "$receive_js" %]
 </script>
-[% INCLUDE 'intranet-bottom.inc' %]
+[% END %]

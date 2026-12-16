@@ -13,7 +13,25 @@
         [% PROCESS "$plugin_dir/i18n/default.inc" %]
     [% END %]
 [% END %]
-[% INCLUDE 'doc-head-open.inc' %]
+[% PERL %]
+use Data::Dumper;
+$stash->set('hkey' => sub { return $_[0]->{$_[1]} });
+$stash->set('dump' => sub { return Dumper($_[0]) });
+$stash->set('defined' => sub { return defined $_[0]; });
+[% END %]
+[% BLOCK select %]
+<select name="[% name %]"[% IF defined(id) && id != '' %] id="[% id %]"[% END %][% IF defined(class) %] class="form-control[% IF defined(class) && class != '' %] [% class %][% END %]"[% END %][% IF required %]required[% END %]>
+  [% IF emptyval %]
+  <option value="" [% IF empty(value) %]selected="selected"[% END %]>[% IF defined(emptylabel) %][% emptylabel | html %][% ELSE %][% emptyval | html %][% END %]</option>
+  [% END %]
+  [% FOREACH item IN list %]
+  <option value="[% hkey(item, valuekey) | html %]" [% IF value == hkey(item, valuekey) %]selected="selected"[% END %]>[% hkey(item, labelkey) | html %]</option>
+  [% END %]
+</select>
+[% END %]
+[% SET method = 'configure' %]
+[% SET plugin_title = MSG.module_name %]
+[% WRAPPER 'wrapper-staff-tool-plugin.inc' %]
 <style[% nonce | $raw %]>
   button.save-button {
      font-size: larger;
@@ -41,37 +59,9 @@
     display: inline;
   }
 </style>
-<title>Koha: [% MSG.module_name | html %]: [% MSG.configuration | html %]</title>
-[% INCLUDE 'doc-head-close.inc' %]
-[% PERL %]
-use Data::Dumper;
-$stash->set('hkey' => sub { return $_[0]->{$_[1]} });
-$stash->set('dump' => sub { return Dumper($_[0]) });
-$stash->set('defined' => sub { return defined $_[0]; });
-[% END %]
-[% BLOCK select %]
-<select name="[% name %]"[% IF defined(id) && id != '' %] id="[% id %]"[% END %][% IF defined(class) %] class="form-control[% IF defined(class) && class != '' %] [% class %][% END %]"[% END %][% IF required %]required[% END %]>
-  [% IF emptyval %]
-  <option value="" [% IF empty(value) %]selected="selected"[% END %]>[% IF defined(emptylabel) %][% emptylabel | html %][% ELSE %][% emptyval | html %][% END %]</option>
-  [% END %]
-  [% FOREACH item IN list %]
-  <option value="[% hkey(item, valuekey) | html %]" [% IF value == hkey(item, valuekey) %]selected="selected"[% END %]>[% hkey(item, labelkey) | html %]</option>
-  [% END %]
-</select>
-[% END %]
-<body>
-[% INCLUDE 'header.inc' %]
-[% INCLUDE 'cat-search.inc' %]
-
-<div id="breadcrumbs"><a href="/cgi-bin/koha/mainpage.pl">[% MSG.home | html %]</a> &rsaquo; <a href="/cgi-bin/koha/plugins/plugins-home.pl">[% MSG.plugins | html %]</a> &rsaquo;  [% MSG.module_name | html %] &rsaquo; [% MSG.configuration | html %]</div>
-
-<div class="main container-fluid">
-  <div class="row">
-    <div class="col-sm-10 col-sm-push-2">
-      <main class="page-section">
         <div class="row">
-          <div class="col-xs-12">
-            <h3>Koha:  [% MSG.module_name | html %]: [% MSG.configuration | html %]</h3>
+          <div class="col-12">
+            <h1>Koha:  [% MSG.module_name | html %]: [% MSG.configuration | html %]</h1>
 
             <div class="message dialog">
               <h2>[% MSG.receive_url_heading | html %]</h2>
@@ -84,7 +74,7 @@ $stash->set('defined' => sub { return defined $_[0]; });
         </div>
         <div class="row">
           <form method="POST">
-            <div class="col-xs-12 col-sm-6 form-group">
+            <div class="col-12 col-sm-6 form-group">
               <h3>[% MSG.misc_config | html %]</h3>
               <input type="hidden" name="class" value="[% CLASS %]">
               <input type="hidden" name="method" value="[% METHOD %]">
@@ -110,7 +100,7 @@ $stash->set('defined' => sub { return defined $_[0]; });
                 [% FOREACH vm IN vendor_mappings %]
                 <div>
                   <hr>
-                  <div class="pull-right"><button class="btn remove-vendor-mapping btn-danger"><span class="fa fa-close"></span> [% MSG.remove | html %]</button></div>
+                  <div class="float-end"><button class="btn remove-vendor-mapping btn-danger"><span class="fa fa-close"></span> [% MSG.remove | html %]</button></div>
                   <dl class="form-input">
                     <dt><label for="vendor-id-[% loop.index() %]">[% MSG.vendor_id | html %]</label></dt
                                                                                                       <dd><input name="vendor-id" id="vendor-id-[% loop.index() %]" type="text" value="[% vm.vendor_id | html %]" required></dd>
@@ -126,13 +116,13 @@ $stash->set('defined' => sub { return defined $_[0]; });
               </div>
               <button id="add-vendor-mapping" class="btn btn-success"><span class="fa fa-plus"></span> [% MSG.add_vendor_mapping | html %]</button>
             </div>
-            <div class="col-xs-12 col-sm-6">
+            <div class="col-12 col-sm-6">
               <h3>[% MSG.default_item_values | html  %]</h3>
               <div id="default-values-container"  class="form-group">
                 [% FOREACH dv IN default_values %]
                 <div>
                   <hr>
-                  <div class="pull-right"><button class="btn remove-default-values btn-danger"><span class="fa fa-close"></span> [% MSG.remove | html %]</button></div>
+                  <div class="float-end"><button class="btn remove-default-values btn-danger"><span class="fa fa-close"></span> [% MSG.remove | html %]</button></div>
                   <dl class="form-input">
                     <dt>
                       [% SET id0 = "customer-id-" _ loop.index() %]
@@ -181,7 +171,7 @@ $stash->set('defined' => sub { return defined $_[0]; });
               </div>
               <button id="add-default-values" class="btn btn-success"><span class="fa fa-plus"></span> [% MSG.add_default_values | html %]</button>
             </div>
-            <div  class="form-group col-xs-12">
+            <div  class="form-group col-12">
               [% IF errors %]
               <hr>
               <div class="bg-danger text-danger dialog">
@@ -206,7 +196,7 @@ $stash->set('defined' => sub { return defined $_[0]; });
           <form>
             <div id="vendor-mapping-input-template" class="form-group">
               <hr>
-              <div class="pull-right"><button class="btn remove-vendor-mapping btn-danger"><span class="fa fa-close"></span> [% MSG.remove | html %]</button></div>
+              <div class="float-end"><button class="btn remove-vendor-mapping btn-danger"><span class="fa fa-close"></span> [% MSG.remove | html %]</button></div>
               <dl class="form-input">
                 <dt><label data-for="vendor-id">[% MSG.vendor_id | html %] </label></dt>
                 <dd><input name="vendor-id" type="text" required></dd>
@@ -222,7 +212,7 @@ $stash->set('defined' => sub { return defined $_[0]; });
             </div>
             <div id="default-values-template" class="form-group">
               <hr>
-              <div class="pull-right"><button class="btn remove-default-values btn-danger"><span class="fa fa-close"></span> [% MSG.remove | html %]</button></div>
+              <div class="float-end"><button class="btn remove-default-values btn-danger"><span class="fa fa-close"></span> [% MSG.remove | html %]</button></div>
               <dl class="form-input">
                 <dt><label data-for="customer-id">[% MSG.customer_id | html %]</label></dt>
                 <dd><input name="customer-id" class="form-control" type="text" value="" required></dd>
@@ -243,16 +233,7 @@ $stash->set('defined' => sub { return defined $_[0]; });
             </div>
           </form>
         </div>
-      </main>
-    </div>
-    <div class="col-sm-2 col-sm-pull-10">
-      <aside>
-        [% INCLUDE 'tools-menu.inc' %]
-      </aside>
-    </div> <!-- /.col-sm-2.col-sm-pull-10 -->
-  </div>
-</div>
 <script[% nonce | $raw %]>
 [% INCLUDE "$config_js" %]
 </script>
-[% INCLUDE 'intranet-bottom.inc' %]
+[% END %]

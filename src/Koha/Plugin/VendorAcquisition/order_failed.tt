@@ -13,19 +13,11 @@
         [% PROCESS "$plugin_dir/i18n/default.inc" %]
     [% END %]
 [% END %]
-[% INCLUDE 'doc-head-open.inc' %]
 
-<title>Koha: [% MSG.module_name %]: [% MSG.receive_order_failure %]</title>
-[% INCLUDE 'doc-head-close.inc' %]
-<body>
-[% INCLUDE 'header.inc' %]
-[% INCLUDE 'cat-search.inc' %]
-<div id="breadcrumbs"><a href="/cgi-bin/koha/mainpage.pl">[% MSG.home %]</a> &rsaquo; <a href="/cgi-bin/koha/plugins/plugins-home.pl">[% MSG.plugins %]</a> &rsaquo;  [% MSG.module_name %] &rsaquo; [% MSG.receive_order_failure %]</div>
-<div class="main container-fluid">
-  <div class="row">
-    <div class="col-sm-10 col-sm-push-2">
-      <main>
-        <h3>Koha:  [% MSG.module_name | html %]: [% MSG.receive_order_failure | html %]</h3>
+[% SET method = 'tool' %]
+[% SET plugin_title = MSG.module_name %]
+[% WRAPPER 'wrapper-staff-tool-plugin.inc' %]
+        <h1>Koha:  [% MSG.module_name | html %]: [% MSG.receive_order_failure | html %]</h1>
         <p>[% MSG.receive_order_failure_message | html %]</p>
         [% IF !token_success %]
         <p>[% MSG.receive_order_failed_token | html %]</p>
@@ -48,13 +40,4 @@
         [% END %]
         </ul>
         [% END %]
-      </main>
-    </div>
-    <div class="col-sm-2 col-sm-pull-10">
-      <aside>
-        [% INCLUDE 'acquisitions-menu.inc' %]
-      </aside>
-    </div> <!-- /.col-sm-2.col-sm-pull-10 -->
-  </div>
-</div>
-[% INCLUDE 'intranet-bottom.inc' %]
+[% END %]
