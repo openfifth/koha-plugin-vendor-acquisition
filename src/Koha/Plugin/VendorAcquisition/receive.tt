@@ -155,7 +155,7 @@ form:invalid .validation-error {
           <input type="hidden" name="token" value="[% token | html %]">
           <input type="hidden" name="order_id" value="[% order.order_id | html %]">
           <input type="hidden" name="order_json_id" value="[% order_json_id | html %]">
-          [% IF csrf_check %][% INCLUDE 'csrf-token.inc' %][% END %]
+          [% INCLUDE 'csrf-token.inc' %]
           <div class="row">
             <div class="col-xs-12">
               <h3>Koha:  [% MSG.module_name | html %]: [% MSG.receive_order | html %]</h3>

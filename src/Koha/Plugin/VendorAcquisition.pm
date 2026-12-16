@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
 # Copyright (C) 2021  Andreas Jonsson <andreas.jonsson@kreablo.se>
 #
 # This program is free software: you can redistribute it and/or modify
@@ -38,9 +40,11 @@ our $metadata = {
     author          => 'Andreas Jonsson',
     date_authored   => '2020-01-04',
     date_updated    => "2026-09-08",
-    minimum_version => 20.05,
-    maximum_version => '',
+    minimum_version => '25.05.00',
+    maximum_version => undef,
     version         => $VERSION,
+    license         => 'GPL-3.0-or-later',
+    license_url     => 'https://www.gnu.org/licenses/gpl-3.0.html',
     description     => 'Handling of acquired orders from vendors such as Adlibris.'
 };
 
@@ -260,14 +264,7 @@ EOF
 }
 
 sub intranet_js {
-    my $nonce = '';
-    if (C4::Context->preference("Version") >= 26.05) {
-      require Koha::ContentSecurityPolicy;
-      my $csp = Koha::ContentSecurityPolicy->new();
-      if ( $csp->is_enabled ) {
-        $nonce = ' nonce="'  . $csp->get_nonce . '"';
-      }
-    }
+    my $nonce = _csp_nonce();
     # We must inject the label text for the custom permission
     # vendor_order_receive using a javascript, as the default is an
     # empty label in the template permissions.inc.
@@ -676,14 +673,7 @@ sub configure {
 
     my $budgets = budget_list();
 
-    my $nonce = '';
-    if (C4::Context->preference("Version") >= 26.05) {
-      require Koha::ContentSecurityPolicy;
-      my $csp = Koha::ContentSecurityPolicy->new();
-      if ( $csp->is_enabled ) {
-        $nonce = ' nonce="'  . $csp->get_nonce . '"';
-      }
-    }
+    my $nonce = _csp_nonce();
 
     my $template = $self->get_template( { file => 'configure.tt' } );
     $template->param(
@@ -712,7 +702,6 @@ sub configure {
         itemtypes => Koha::ItemTypes->search(undef, { order_by => { -asc => ['description'] }})->unblessed,
         default_values => \@default_values,
         can_configure => C4::Auth::haspermission(C4::Context->userenv->{'id'}, {'plugins' => 'configure'}),
-        csrf_check => C4::Context->preference("Version") >= 24.05,
         demo_url => $demo_url,
         nonce => $nonce,
         );
@@ -853,14 +842,7 @@ sub vendor_order_receive {
                 print $cgi->redirect($order->{basket_url});
             } else {
 
-                my $nonce = '';
-                if (C4::Context->preference("Version") >= 26.05) {
-                    require Koha::ContentSecurityPolicy;
-                    my $csp = Koha::ContentSecurityPolicy->new();
-                    if ( $csp->is_enabled ) {
-                        $nonce = ' nonce="'  . $csp->get_nonce . '"';
-                    }
-                }
+                my $nonce = _csp_nonce();
 
                 my $budgets = budget_list();
 
@@ -889,7 +871,6 @@ sub vendor_order_receive {
                     already_processed => $already_processed,
                     can_configure => C4::Auth::haspermission($userid, {'plugins' => 'configure'}),
                     token       => $self->retrieve_data('token'),
-                    csrf_check => C4::Context->preference("Version") >= 24.05,
                     nonce       => $nonce,
                     );
 
@@ -935,7 +916,6 @@ sub vendor_order_receive {
             PLUGIN_DIR  => $self->bundle_path,
             LANG        => C4::Languages::getlanguage($self->{'cgi'}),
             token       => $self->retrieve_data('token'),
-            csrf_check => C4::Context->preference("Version") >= 24.05,
             );
 
         $self->output_html( $template->output() );
@@ -967,6 +947,16 @@ sub vendor_order_receive {
 
         $self->output_html( $template->output() );
     }
+}
+
+# Returns the ' nonce="..."' attribute to put on inline <script> and <style>
+# elements when Koha enforces a Content-Security-Policy, otherwise ''.
+sub _csp_nonce {
+    return '' unless C4::Context->preference('Version') >= 26.05;
+
+    require Koha::ContentSecurityPolicy;
+    my $csp = Koha::ContentSecurityPolicy->new();
+    return $csp->is_enabled ? ' nonce="' . $csp->get_nonce . '"' : '';
 }
 
 sub _intra_host {

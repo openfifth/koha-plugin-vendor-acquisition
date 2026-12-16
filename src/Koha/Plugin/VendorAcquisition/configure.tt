@@ -90,7 +90,7 @@ $stash->set('defined' => sub { return defined $_[0]; });
               <input type="hidden" name="method" value="[% METHOD %]">
               <input type="hidden" name="save" value="1">
               <input type="hidden" name="token" value="[% token %]">
-              [% IF csrf_check %][% INCLUDE 'csrf-token.inc' %][% END %]
+              [% INCLUDE 'csrf-token.inc' %]
               <dl>
                 <dt><label for="intra_host">[% MSG.intra_host | html %]</label></dt>
                 <dd title="[% MSG.intra_host_mouseover | html %]"><input name="intra_host" type="text" value="[% intra_host | html %]" /></dd>

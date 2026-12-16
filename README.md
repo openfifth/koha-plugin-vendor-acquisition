@@ -11,6 +11,11 @@ The vendor must implement the following API for sending order data to Koha:
 https://docs.google.com/document/d/1aGHbyR0xz4E1JKO_CIg6drVVznRPTvXzt9Zwqyobiws/edit?usp=sharing
 
 
+## Requirements
+
+Koha 25.05 or later.  Earlier releases are no longer supported by this
+plugin; stay on a previous plugin release if you run an older Koha.
+
 ## Installation
 
 Make sure plugins are enabled (&lt;enable\_plugins&gt;1&lt;/enable\_plugins&gt; in
@@ -38,9 +43,10 @@ koha-conf.xml.
 
 ### General upgrade concerns
 
-(Before Koha version 24.05 Plack could not reload perl-packages
-dynamically and needs to be restarted, so shell access to the Koha
-server is needed to complete the upgrade process.)
+(Unless the server is configured to reload plack automatically after a
+plugin upload, plack needs to be restarted to pick up the new code, so
+shell access to the Koha server may be needed to complete the upgrade
+process.)
 
 * Go to Koha administration -> Manage plugins.
 * Click on "upload plugin" and upload the kpz-file corresponding to a
