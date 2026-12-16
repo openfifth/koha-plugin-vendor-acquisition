@@ -18,7 +18,7 @@
 [% SET plugin_title = MSG.module_name %]
 [% WRAPPER 'wrapper-staff-tool-plugin.inc' %]
         <h1>Koha:  [% MSG.module_name %]: [% MSG.send_test_data %]</h1>
-        <form method="POST" action="[% receive_url %]">
+        <form method="POST" action="[% receive_url | html %]">
           <input type="submit" value="[% MSG.demo_submit_data %]" >
           <dl>
             <dt><label for="order">Order</label></dt>
