@@ -1,0 +1,84 @@
+name: o5th build
+
+# Builds an installable plugin package (.kpz) from every push to the o5th
+# branch, which carries our changes on top of upstream's releases. See
+# docs/o5th-maintenance.md.
+
+on:
+  push:
+    branches: [o5th]
+  workflow_dispatch:
+
+# One build at a time, so two quick pushes cannot be given the same version.
+concurrency:
+  group: o5th-build
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Test, build and release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out o5th with all tags
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream's release tags
+        run: |
+          git remote add upstream https://github.com/Kreablo/koha-plugin-vendor-acquisition.git
+          git fetch --tags --no-recurse-submodules upstream
+
+      - name: Static tests
+        run: prove -v t/
+
+      - name: Work out the version
+        id: version
+        run: tools/o5th-version.sh | tee -a "$GITHUB_OUTPUT"
+
+      - name: Stamp the version into the plugin
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # Only in the build tree: the repository keeps upstream's number so
+          # that rebasing onto a new upstream release stays conflict-free.
+          sed -i -E "s/^(our \\\$VERSION = )\"[^\"]*\";/\\1\"${VERSION}\";/" src/Koha/Plugin/VendorAcquisition.pm
+          sed -i -E "s/^(    date_updated    => )\"[^\"]*\",/\\1\"$(date -u +%Y-%m-%d)\",/" src/Koha/Plugin/VendorAcquisition.pm
+          grep -n "^our \$VERSION\|date_updated" src/Koha/Plugin/VendorAcquisition.pm
+
+      - name: Build the package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          perl Makefile.PL
+          make kpzdist
+          kpz="Koha-Plugin-VendorAcquisition-${VERSION}.kpz"
+          test -f "$kpz"
+          unzip -p "$kpz" Koha/Plugin/VendorAcquisition.pm | grep -q "^our \$VERSION = \"${VERSION}\";"
+          echo "KPZ=$kpz" >> "$GITHUB_ENV"
+
+      - name: Keep the package as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.KPZ }}
+          path: ${{ env.KPZ }}
+
+      - name: Publish a pre-release with the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          BASE: ${{ steps.version.outputs.base }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; leaving it as it is."
+          else
+            gh release create "$TAG" "$KPZ" \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "$VERSION (o5th build on upstream $BASE)" \
+              --notes "Build of the o5th branch at ${GITHUB_SHA}, on top of upstream release v${BASE}."
+          fi

@@ -1,5 +1,9 @@
 # Vendor Acquisition Plugin for Koha
 
+> **Fork note:** this is the `o5th` line of the plugin, which adds our changes
+> to the upstream plugin and publishes builds as GitHub releases. See
+> [docs/o5th-maintenance.md](docs/o5th-maintenance.md).
+
 This plugin facilitates receiving acquisition orders from a vendor,
 where the order is initiated at the vendor's site.  The vendor must
 implement the protocol of this plugin.
