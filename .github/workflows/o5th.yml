@@ -73,10 +73,13 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           BASE: ${{ steps.version.outputs.base }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          # Always name our own repository: with an 'upstream' remote present,
+          # gh would otherwise pick Kreablo's repository as its target.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists; leaving it as it is."
           else
             gh release create "$TAG" "$KPZ" \
+              --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --prerelease \
               --title "$VERSION (o5th build on upstream $BASE)" \
